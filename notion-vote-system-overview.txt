@@ -1,0 +1,166 @@
+# Notion Vote System Overview
+
+This document provides a comprehensive overview of the Notion Vote application, explaining how both the admin and user sides work, the data flow, and the database structure.
+
+## System Architecture
+
+Notion Vote is a digital voting platform built with React, TypeScript, and Firebase. The application follows a client-side architecture with Firebase providing backend services including authentication, database, and analytics.
+
+### Technology Stack:
+- **Frontend**: React, TypeScript, Vite
+- **UI Components**: Shadcn UI, Radix UI, Tailwind CSS
+- **State Management**: React Query
+- **Backend Services**: Firebase (Authentication, Firestore Database)
+- **Routing**: React Router
+
+## Database Structure
+
+The application uses Firebase Firestore as its database. Here's the structure of the main collections:
+
+1. **admins**: Stores organization and admin information
+   - Organization name, admin details, contact information
+   - Used to manage organizations that can create elections
+
+2. **elections**: Stores election data
+   - Title, description, options (candidates)
+   - Vote counts, active status, organization ID
+   - Start and end dates
+
+3. **voters**: Stores voter information
+   - Voter ID, name, email, identification number
+   - Registration date
+
+4. **votes**: Stores individual vote records
+   - Voter ID, election ID, selected option
+   - Timestamp
+
+## Admin Side Functionality
+
+### 1. Authentication and Registration
+- Admins register their organization through `/admin/register`
+- Login through `/admin/login`
+- Authentication is handled by Firebase Auth
+
+### 2. Admin Dashboard (`/admin`)
+- Overview of elections, voters, and statistics
+- Quick access to create elections, manage voters, and database operations
+- Displays active and completed elections
+
+### 3. Election Management
+- **Create Elections** (`/admin/create`):
+  - Define election title, description
+  - Add candidates/options with details
+  - Set election parameters (start/end dates, eligibility)
+  - Generate shareable voting links
+
+- **Manage Elections**:
+  - View election status and results
+  - Activate/deactivate elections
+  - Export results
+
+### 4. Voter Management (`/admin/voters`)
+- Add/remove eligible voters
+- Generate voter IDs
+- View voter participation
+
+### 5. Database Management (`/admin/clear`)
+- Clear test data
+- Reset database for fresh start
+
+### Data Flow (Admin Side):
+1. Admin creates an organization account
+2. Admin creates elections through the dashboard
+3. Admin adds eligible voters
+4. Admin shares election links with voters
+5. Admin monitors results in real-time
+
+## User Side Functionality
+
+### 1. Authentication and Access
+- Users access voting through shared links or the main platform
+- Authentication via voter ID and identification number
+- No traditional account creation required
+
+### 2. User Dashboard (`/dashboard`)
+- View available elections from selected organization
+- Access digital voter card
+- See voting status (voted/not voted)
+- Access vote ledger
+
+### 3. Voting Process
+- **Select Organization**:
+  - Users select which organization they belong to
+  - This filters available elections
+
+- **Cast Vote** (`/vote/:electionId`):
+  - View election details and candidates
+  - Select preferred candidate
+  - Submit vote securely
+  - Receive confirmation
+
+- **View Vote Ledger** (`/vote-ledger`):
+  - Transparent record of all votes
+  - Verify vote integrity
+
+### Data Flow (User Side):
+1. User accesses the platform via shared link or direct access
+2. User selects their organization
+3. User views available elections
+4. User casts vote in active elections
+5. Vote is recorded in the database
+6. User receives confirmation
+
+## Key Files and Their Functions
+
+### Admin Side:
+- `src/admin/AdminRoutes.tsx`: Defines admin routes and navigation
+- `src/admin/pages/Dashboard.tsx`: Admin dashboard UI and functionality
+- `src/admin/pages/CreateElection.tsx`: Election creation interface
+- `src/admin/pages/ManageVoters.tsx`: Voter management interface
+- `src/admin/services/electionService.ts`: Election CRUD operations
+
+### User Side:
+- `src/pages/Dashboard.tsx`: User dashboard UI and functionality
+- `src/pages/VotePage.tsx`: Voting interface
+- `src/pages/VoteLedger.tsx`: Vote record display
+- `src/lib/voteService.ts`: Vote-related operations
+- `src/lib/voterService.ts`: Voter authentication and management
+
+### Shared Services:
+- `src/lib/firebase.ts`: Firebase configuration
+- `src/lib/authService.ts`: Authentication functions
+- `src/lib/organizationService.ts`: Organization management
+
+## Data Synchronization
+
+1. **Real-time Updates**:
+   - Firebase Firestore provides real-time data synchronization
+   - Vote counts update instantly when votes are cast
+   - Admin dashboard reflects current election status
+
+2. **Data Persistence**:
+   - All data is stored in Firebase Firestore
+   - Local storage is used for temporary user session data
+   - Voter IDs and authentication tokens are stored securely
+
+3. **Offline Support**:
+   - Firebase provides offline capabilities
+   - Changes sync when connection is restored
+
+## Security Measures
+
+1. **Voter Verification**:
+   - Unique voter IDs prevent duplicate voting
+   - Identification number verification
+
+2. **Data Integrity**:
+   - Firebase security rules prevent unauthorized access
+   - Vote records are immutable once cast
+
+3. **Admin Controls**:
+   - Organization-specific elections
+   - Admin-only access to sensitive operations
+
+## Conclusion
+
+The Notion Vote application provides a secure, user-friendly platform for digital voting. The admin side offers comprehensive tools for creating and managing elections, while the user side provides a simple, intuitive voting experience. The Firebase backend ensures data integrity, real-time updates, and secure authentication throughout the voting process.
